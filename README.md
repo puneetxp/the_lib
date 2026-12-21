@@ -11,6 +11,21 @@ MySQL/MariaDB (default) or PostgreSQL through PDO. Needs the `pdo_mysql` or
 
 All models share one connection, opened on the first query.
 
+## Settings from a .env file
+
+`The\Env::load($file, ...)` reads the first file that exists and defines a lower-case constant
+for each `KEY=value` line (`DBHOST` becomes `dbhost`), so projects need no `env.php`. Keys are
+the constant names above plus `HOST`, `SSLHOST`, `SAMESITE`, `HTTPONLY`, `SECURE`, `CORS`,
+`CORS_ORIGINS`; unquoted `true`/`false` become booleans; `"…"` and `'…'` keep spaces and `#`.
+A constant that is already defined is kept. It returns the path it loaded, or `null`.
+
+```php
+require __DIR__ . '/vendor/autoload.php';
+\The\Env::load(dirname(__DIR__) . '/.env', __DIR__ . '/.env') or exit('No .env file');
+```
+
+Keep `.env` above the web root, or refuse it in `.htaccess`. Test: `php tests/env_test.php`.
+
 ## Querying through models
 
 ```php
