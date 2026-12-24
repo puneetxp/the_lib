@@ -26,6 +26,24 @@ require __DIR__ . '/vendor/autoload.php';
 
 Keep `.env` above the web root, or refuse it in `.htaccess`. Test: `php tests/env_test.php`.
 
+## Search engines and sharing
+
+`The\Seo` writes the description, canonical link, Open Graph and Twitter tags and JSON-LD of a page,
+and `sitemap.xml`. Give the model of every public page `"additional": ["seo_full"]` (compile-php
+0.3.1 or newer). A page made of sections (`page_block`) gets its description, picture and questions
+from them; what the admin writes in the columns comes first.
+
+```php
+$seo = new \The\Seo('https://example.com', 'Example', '/logo.png', ['@type' => 'LocalBusiness', 'telephone' => '+91…']);
+$data = $seo->page($page, $blocks);                    // rows of pages and page_blocks
+echo '<title>' . htmlspecialchars($data['title']) . '</title>' . $seo->head($data);
+$seo->problem($_POST);                                 // before saving: a message, or null
+$seo->sitemap([['path' => '/about', 'changed' => $page['updated_at'], 'row' => $page]]);
+```
+
+For another record (a product): `Seo::written($row, ['title' => …, 'description' => …]) + ['canonical' => $path, 'type' => 'ItemPage', 'schema' => [$product]]`.
+Test: `php tests/seo_test.php`.
+
 ## Querying through models
 
 ```php
